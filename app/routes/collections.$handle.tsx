@@ -6,24 +6,18 @@ import {redirectIfHandleIsLocalized} from '~/lib/redirect';
 import {ProductItem} from '~/components/ProductItem';
 import type {ProductItemFragment} from 'storefrontapi.generated';
 
+import { CollectionWithFilters, COLLECTION_WITH_FILTERS_FRAGMENT } from '~/components/CollectionWithFilters';
+
 export const meta: Route.MetaFunction = ({data}) => {
   return [{title: `Hydrogen | ${data?.collection.title ?? ''} Collection`}];
 };
 
 export async function loader(args: Route.LoaderArgs) {
-  // Start fetching non-critical data without blocking time to first byte
   const deferredData = loadDeferredData(args);
-
-  // Await the critical data required to render initial state of the page
   const criticalData = await loadCriticalData(args);
-
   return {...deferredData, ...criticalData};
 }
 
-/**
- * Load data necessary for rendering content above the fold. This is the critical data
- * needed to render the page. If it's unavailable, the whole page should 400 or 500 error.
- */
 async function loadCriticalData({context, params, request}: Route.LoaderArgs) {
   const {handle} = params;
   const {storefront} = context;
@@ -35,32 +29,30 @@ async function loadCriticalData({context, params, request}: Route.LoaderArgs) {
     throw redirect('/collections');
   }
 
-  const [{collection}] = await Promise.all([
-    storefront.query(COLLECTION_QUERY, {
-      variables: {handle, ...paginationVariables},
-      // Add other queries here, so that they are loaded in parallel
-    }),
-  ]);
+  try {
+    const [{collection}] = await Promise.all([
+      storefront.query(COLLECTION_QUERY, {
+        variables: {handle, ...paginationVariables},
+      }),
+    ]);
 
-  if (!collection) {
-    throw new Response(`Collection ${handle} not found`, {
-      status: 404,
-    });
+    if (!collection) {
+      throw new Response(`Collection ${handle} not found`, {
+        status: 404,
+      });
+    }
+
+    redirectIfHandleIsLocalized(request, {handle, data: collection});
+
+    return {
+      collection,
+    };
+  } catch (error) {
+    console.error('GraphQL Error:', error);
+    throw error;
   }
-
-  // The API handle might be localized, so redirect to the localized handle
-  redirectIfHandleIsLocalized(request, {handle, data: collection});
-
-  return {
-    collection,
-  };
 }
 
-/**
- * Load data for rendering content below the fold. This data is deferred and will be
- * fetched after the initial page load. If it's unavailable, the page should still 200.
- * Make sure to not throw any errors here, as it will cause the page to 500.
- */
 function loadDeferredData({context}: Route.LoaderArgs) {
   return {};
 }
@@ -68,6 +60,51 @@ function loadDeferredData({context}: Route.LoaderArgs) {
 export default function Collection() {
   const {collection} = useLoaderData<typeof loader>();
 
+  // EXTENSIVE DEBUG: Log everything about the collection
+  console.log('=== FULL COLLECTION DATA ===');
+  console.log('Collection Handle:', collection.handle);
+  console.log('Template metafield:', collection.template);
+  console.log('Template value:', collection.template?.value);
+  
+  // Try to get template from reference if it exists
+  let templateKey = null;
+  
+  if (collection.template?.reference?.fields) {
+    // If it's a metaobject reference
+    const templateField = collection.template.reference.fields.find(
+      (f: any) => f.key === 'value'
+    );
+    templateKey = templateField?.value;
+    console.log('Template from metaobject reference:', templateKey);
+  } else if (collection.template?.value) {
+    // If it's a direct value
+    templateKey = collection.template.value;
+    
+    // Try parsing if it looks like JSON (rare for single line text, but possible)
+    if (typeof templateKey === 'string' && templateKey.startsWith('{')) {
+      try {
+        const parsed = JSON.parse(templateKey);
+        templateKey = parsed.value || parsed;
+      } catch (e) {
+        console.error('Failed to parse template JSON:', e);
+      }
+    }
+    console.log('Template from direct value:', templateKey);
+  }
+
+  console.log('=== FINAL TEMPLATE KEY ===:', templateKey);
+  console.log('=== COMPARISON ===');
+  console.log('templateKey === "with-filters":', templateKey === 'with-filters');
+
+  // Check if this collection should use the custom filter layout
+  if (templateKey === 'with-filters') {
+    console.log('✅ RENDERING CUSTOM FILTER LAYOUT');
+    return <CollectionWithFilters collection={collection as any} />; 
+  }
+  
+  console.log('❌ RENDERING DEFAULT LAYOUT');
+
+  // Default layout
   return (
     <div className="collection">
       <h1>{collection.title}</h1>
@@ -123,9 +160,10 @@ const PRODUCT_ITEM_FRAGMENT = `#graphql
   }
 ` as const;
 
-// NOTE: https://shopify.dev/docs/api/storefront/2022-04/objects/collection
 const COLLECTION_QUERY = `#graphql
   ${PRODUCT_ITEM_FRAGMENT}
+  ${COLLECTION_WITH_FILTERS_FRAGMENT}
+  
   query Collection(
     $handle: String!
     $country: CountryCode
@@ -136,10 +174,27 @@ const COLLECTION_QUERY = `#graphql
     $endCursor: String
   ) @inContext(country: $country, language: $language) {
     collection(handle: $handle) {
-      id
-      handle
-      title
-      description
+      ...CollectionWithFilters
+      
+      # 1. We keep this specific fetch because we know the key
+      template: metafield(namespace: "custom", key: "hydrogen_template") {
+        value
+        type
+        reference {
+          ... on Metaobject {
+            id
+            type
+            fields {
+              key
+              value
+            }
+          }
+        }
+      }
+      
+      # 2. REMOVED: 'metafields(first: 20)' 
+      # Storefront API does not support fetching "all" metafields this way.
+      
       products(
         first: $first,
         last: $last,

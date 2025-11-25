@@ -1,0 +1,118 @@
+.hero-slider .swiper-pagination{
+  width: calc(100% - 24px);
+  min-width: max-content;
+  bottom: 12px;
+  display: flex;
+  justify-content: center;
+}
+
+.hero-slider .swiper-pagination .swiper-pagination-bullet {
+  border-radius: 9999px;
+  padding: 0;
+  outline: none;
+  width: 4px;
+  height: 4px;
+  margin: 0 7px;
+  background-color: #FFFFFF;
+  border: none;
+  opacity: 1;
+}
+
+.hero-slider .swiper-pagination .swiper-pagination-bullet-active{
+  background-color: #58504A;
+}
+
+@media screen and (min-width:768px) {
+  .hero-slider .swiper-pagination{
+    bottom: 24px;
+    width: calc(100% - 35px);
+  }
+  .hero-slider .swiper-pagination .swiper-pagination-bullet{
+    width: 6px;
+    height: 6px;
+    margin: 0 10px;
+  }
+}
+@media screen and (min-width:1024px){
+  .hero-slider .swiper-pagination{
+    width: 100%;
+  }
+}
+
+@media screen and (min-width:1440px) {
+  .hero-slider .swiper-pagination{
+    bottom: 32px;
+  }
+  .hero-slider .swiper-pagination .swiper-pagination-bullet{
+    width: 7px;
+    height: 7px;
+    margin: 0 12px;
+  }
+}
+
+@media screen and (min-width:1920px) {
+  .hero-slider .swiper-pagination{
+    bottom: 40px;
+  }
+  .hero-slider .swiper-pagination .swiper-pagination-bullet{
+    width: 8px;
+    height: 8px;
+    margin: 0 15px;
+  }
+}
+
+.hero-slider .swiper-slide[data-name='member_day'] .countdown-container .countdown .part {
+  border-radius: 6px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 1rem;
+  background-color: #FF7A2D;
+}
+
+.hero-slider .swiper-slide[data-name='member_day'] .countdown-container .countdown .part>.number {
+  font-size: 26px;
+  line-height: 1;
+}
+
+.hero-slider .swiper-slide[data-name='member_day'] .countdown-container .countdown .part>.text {
+  font-size: 12px;
+  opacity: 1;
+}
+
+@media screen and (min-width:768px) {
+  .hero-slider .swiper-slide[data-name='member_day'] .countdown-container .countdown .part>.number {
+    font-size: 32px;
+  }
+
+  .hero-slider .swiper-slide[data-name='member_day'] .countdown-container .countdown .part>.text {
+    font-size: 14px;
+  }
+}
+
+@media screen and (min-width:1280px) {
+  .hero-slider .swiper-slide[data-name='member_day'] .countdown-container .countdown .part>.number {
+    font-size: 36px;
+  }
+}
+
+@media screen and (min-width:1760px) {
+  .hero-slider .swiper-slide[data-name='member_day'] .countdown-container .countdown .part>.number {
+    font-size: 40px;
+  }
+
+  .hero-slider .swiper-slide[data-name='member_day'] .countdown-container .countdown .part>.text {
+    font-size: 16px;
+  }
+}
+
+@media screen and (min-width:1920px) {
+  .hero-slider .swiper-slide[data-name='member_day'] .countdown-container .countdown .part>.number {
+    font-size: 48px;
+  }
+
+  .hero-slider .swiper-slide[data-name='member_day'] .countdown-container .countdown .part>.text {
+    font-size: 18px;
+  }
+}

@@ -5,7 +5,12 @@ import {
   useEffect,
   useState,
 } from 'react';
-
+import React from 'react';
+import { useTranslation } from '~/lib/translations/useTranslation';
+export function TransText({ children }: { children: string }) {
+  const { auto } = useTranslation();
+  return <>{auto(children)}</>;
+}
 type AsideType = 'search' | 'cart' | 'mobile' | 'closed';
 type AsideContextValue = {
   type: AsideType;

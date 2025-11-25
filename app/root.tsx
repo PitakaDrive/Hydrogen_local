@@ -12,11 +12,17 @@ import {
 } from 'react-router';
 import type {Route} from './+types/root';
 import favicon from '~/assets/favicon.svg';
-import {FOOTER_QUERY, HEADER_QUERY} from '~/lib/fragments';
-import resetStyles from '~/styles/reset.css?url';
+import {FOOTER_QUERY, HEADER_QUERY, SUB_MENU_QUERY} from '~/lib/fragments';
 import appStyles from '~/styles/app.css?url';
 import tailwindCss from './styles/tailwind.css?url';
 import {PageLayout} from './components/PageLayout';
+import { LanguageProvider } from '~/lib/translations/LanguageContext';
+import { useTranslation } from '~/lib/translations/useTranslation';
+
+export function TransText({ children }: { children: string }) {
+  const { auto } = useTranslation();
+  return <>{auto(children)}</>;
+}
 
 export type RootLoader = typeof loader;
 
@@ -100,18 +106,63 @@ export async function loader(args: Route.LoaderArgs) {
  */
 async function loadCriticalData({context}: Route.LoaderArgs) {
   const {storefront} = context;
+  const {language} = storefront.i18n;
 
-  const [header] = await Promise.all([
-    storefront.query(HEADER_QUERY, {
+  // 1. 获取 L1 菜单 (header-menu-2025)
+  const l1Header = await storefront.query(HEADER_QUERY, {
+    cache: storefront.CacheLong(),
+    variables: {
+      headerMenuHandle: 'header-menu-2025',
+      language,
+    },
+  });
+
+  // 2. 从 L1 菜单项的 URL 中提取子菜单句柄
+  const submenuHandles =
+    l1Header.menu?.items
+      .map((item) => {
+        if (!item.url) return null;
+
+        // 使用 split('#') 来获取 # 后面的部分
+        const parts = item.url.split('#');
+        if (parts.length > 1) {
+          return parts[parts.length - 1]; // 返回最后 # 后面的内容
+        }
+        return null;
+      })
+      .filter((handle): handle is string => Boolean(handle)) || [];
+
+  // 3. 为所有子菜单创建查询 Promise
+  const submenuPromises = submenuHandles.map((handle) => {
+    return storefront.query(SUB_MENU_QUERY, {
       cache: storefront.CacheLong(),
       variables: {
-        headerMenuHandle: 'main-menu', // Adjust to your header menu handle
+        handle,
+        language,
       },
-    }),
-    // Add other queries here, so that they are loaded in parallel
-  ]);
+    });
+  });
 
-  return {header};
+  // 4. 并行获取所有子菜单
+  const submenuResults = await Promise.all(submenuPromises);
+
+  // 5. 将子菜单数据（按句柄）映射到一个对象中，以便于在组件中查找
+  const submenus: Record<string, (typeof submenuResults)[0]['menu']> = {};
+  submenuResults.forEach((result, index) => {
+    const handle = submenuHandles[index];
+    if (result.menu) {
+      submenus[handle] = result.menu;
+    }
+  });
+
+  // 6. 返回组合后的 header 对象
+  // 我们将 l1Header (包含 shop.name, menu L1) 和
+  // 新的 submenus map (包含 L2-L4) 合并
+
+  return {header: {
+      ...l1Header, // 包含 shop 和 l1 menu
+      submenus, // 新增的、包含所有子菜单数据的 map
+    },};
 }
 
 /**
@@ -127,7 +178,7 @@ function loadDeferredData({context}: Route.LoaderArgs) {
     .query(FOOTER_QUERY, {
       cache: storefront.CacheLong(),
       variables: {
-        footerMenuHandle: 'footer', // Adjust to your footer menu handle
+        footerMenuHandle: 'footer-menu-2025', // Adjust to your footer menu handle
       },
     })
     .catch((error: Error) => {
@@ -150,9 +201,9 @@ export function Layout({children}: {children?: React.ReactNode}) {
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width,initial-scale=1" />
-        <link rel="stylesheet" href={tailwindCss}></link>
-        <link rel="stylesheet" href={resetStyles}></link>
         <link rel="stylesheet" href={appStyles}></link>
+        <link rel="stylesheet" href={tailwindCss}></link>
+        
         <Meta />
         <Links />
       </head>
@@ -173,6 +224,7 @@ export default function App() {
   }
 
   return (
+    <LanguageProvider>
     <Analytics.Provider
       cart={data.cart}
       shop={data.shop}
@@ -182,8 +234,21 @@ export default function App() {
         <Outlet />
       </PageLayout>
     </Analytics.Provider>
+    </LanguageProvider>
   );
 }
+
+/*
+export function LanguageToggle() {
+  const { locale, setLocale } = useLanguage();
+
+  return (
+    <button onClick={() => setLocale(locale === 'en' ? 'zh' : 'en')}>
+      Switch to {locale === 'en' ? '中文' : 'English'}
+    </button>
+  );
+}
+*/
 
 export function ErrorBoundary() {
   const error = useRouteError();

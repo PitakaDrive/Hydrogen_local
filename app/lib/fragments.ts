@@ -232,3 +232,39 @@ export const FOOTER_QUERY = `#graphql
   }
   ${MENU_FRAGMENT}
 ` as const;
+
+/**
+ * 查询一个子菜单，包含最多 4 层嵌套
+ * L1 (由 HEADER_QUERY 获取)
+ * L2 (items)
+ * L3 (items.items)
+ * L4 (items.items.items)
+ */
+export const SUB_MENU_QUERY = `#graphql
+  query SubMenu(
+    $handle: String!
+    $language: LanguageCode
+  ) @inContext(language: $language) {
+    menu(handle: $handle) {
+      id
+      items {
+        # L2
+        id
+        title
+        url
+        items {
+          # L3
+          id
+          title
+          url
+          items {
+            # L4
+            id
+            title
+            url
+          }
+        }
+      }
+    }
+  }
+` as const;

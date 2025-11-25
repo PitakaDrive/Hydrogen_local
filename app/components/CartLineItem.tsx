@@ -6,7 +6,12 @@ import {Link} from 'react-router';
 import {ProductPrice} from './ProductPrice';
 import {useAside} from './Aside';
 import type {CartApiQueryFragment} from 'storefrontapi.generated';
+import { useTranslation } from '~/lib/translations/useTranslation';
 
+export function TransText({ children }: { children: string }) {
+  const { auto } = useTranslation();
+  return <>{auto(children)}</>;
+}
 type CartLine = OptimisticCartLine<CartApiQueryFragment>;
 
 /**

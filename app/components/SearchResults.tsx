@@ -1,7 +1,12 @@
 import {Link} from 'react-router';
 import {Image, Money, Pagination} from '@shopify/hydrogen';
 import {urlWithTrackingParams, type RegularSearchReturn} from '~/lib/search';
+import { useTranslation } from '~/lib/translations/useTranslation';
 
+export function TransText({ children }: { children: string }) {
+  const { auto } = useTranslation();
+  return <>{auto(children)}</>;
+}
 type SearchItems = RegularSearchReturn['result']['items'];
 type PartialSearchResult<ItemType extends keyof SearchItems> = Pick<
   SearchItems,
@@ -40,7 +45,7 @@ function SearchResultsArticles({
 
   return (
     <div className="search-result">
-      <h2>Articles</h2>
+      <h2><TransText>Articles</TransText></h2>
       <div>
         {articles?.nodes?.map((article) => {
           const articleUrl = urlWithTrackingParams({
@@ -52,7 +57,7 @@ function SearchResultsArticles({
           return (
             <div className="search-results-item" key={article.id}>
               <Link prefetch="intent" to={articleUrl}>
-                {article.title}
+                <TransText>{article.title}</TransText>
               </Link>
             </div>
           );
@@ -70,7 +75,7 @@ function SearchResultsPages({term, pages}: PartialSearchResult<'pages'>) {
 
   return (
     <div className="search-result">
-      <h2>Pages</h2>
+      <h2><TransText>Pages</TransText></h2>
       <div>
         {pages?.nodes?.map((page) => {
           const pageUrl = urlWithTrackingParams({
@@ -82,7 +87,7 @@ function SearchResultsPages({term, pages}: PartialSearchResult<'pages'>) {
           return (
             <div className="search-results-item" key={page.id}>
               <Link prefetch="intent" to={pageUrl}>
-                {page.title}
+                <TransText>{page.title}</TransText>
               </Link>
             </div>
           );

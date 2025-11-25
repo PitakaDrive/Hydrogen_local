@@ -1,6 +1,12 @@
 import {Suspense} from 'react';
 import {Await, NavLink} from 'react-router';
 import type {FooterQuery, HeaderQuery} from 'storefrontapi.generated';
+import { useTranslation } from '~/lib/translations/useTranslation';
+
+export function TransText({ children }: { children: string }) {
+  const { auto } = useTranslation();
+  return <>{auto(children)}</>;
+}
 
 interface FooterProps {
   footer: Promise<FooterQuery | null>;
@@ -41,21 +47,30 @@ function FooterMenu({
   primaryDomainUrl: FooterProps['header']['shop']['primaryDomain']['url'];
   publicStoreDomain: string;
 }) {
+  const items = (menu || FALLBACK_FOOTER_MENU).items;
+
   return (
     <nav className="footer-menu" role="navigation">
-      {(menu || FALLBACK_FOOTER_MENU).items.map((item) => {
+      {/* 遍历 L1 菜单项 (例如 "About Us", "Program") */}
+      {items.map((item) => {
         if (!item.url) return null;
-        // if the url is internal, we strip the domain
-        const url =
+
+        // --- L1 菜单项的链接逻辑 (列标题) ---
+        const l1Url =
           item.url.includes('myshopify.com') ||
           item.url.includes(publicStoreDomain) ||
           item.url.includes(primaryDomainUrl)
             ? new URL(item.url).pathname
             : item.url;
-        const isExternal = !url.startsWith('/');
-        return isExternal ? (
-          <a href={url} key={item.id} rel="noopener noreferrer" target="_blank">
-            {item.title}
+        const l1IsExternal = !l1Url.startsWith('/');
+        const L1Link = l1IsExternal ? (
+          <a
+            href={l1Url}
+            key={item.id}
+            rel="noopener noreferrer"
+            target="_blank"
+          >
+            <TransText>{item.title}</TransText>
           </a>
         ) : (
           <NavLink
@@ -63,10 +78,61 @@ function FooterMenu({
             key={item.id}
             prefetch="intent"
             style={activeLinkStyle}
-            to={url}
+            to={l1Url}
           >
-            {item.title}
+            <TransText>{item.title}</TransText>
           </NavLink>
+        );
+        // --- L1 逻辑结束 ---
+
+        return (
+          // 每个 L1 项都是一个"列"
+          <div key={item.id} className="footer-column">
+            {/* L1 链接作为列的标题 */}
+            <h3 className="footer-column-title">{L1Link}</h3>
+
+            {/* 检查并遍历 L2 菜单项 (子菜单) */}
+            {item.items && item.items.length > 0 && (
+              <ul className="footer-submenu">
+                {item.items.map((subItem) => {
+                  if (!subItem.url) return null;
+
+                  // --- L2 菜单项的链接逻辑 ---
+                  const l2Url =
+                    subItem.url.includes('myshopify.com') ||
+                    subItem.url.includes(publicStoreDomain) ||
+                    subItem.url.includes(primaryDomainUrl)
+                      ? new URL(subItem.url).pathname
+                      : subItem.url;
+                  const l2IsExternal = !l2Url.startsWith('/');
+                  // --- L2 逻辑结束 ---
+
+                  return (
+                    <li key={subItem.id}>
+                      {l2IsExternal ? (
+                        <a
+                          href={l2Url}
+                          rel="noopener noreferrer"
+                          target="_blank"
+                        >
+                          <TransText>{subItem.title}</TransText>
+                        </a>
+                      ) : (
+                        <NavLink
+                          end
+                          prefetch="intent"
+                          style={activeLinkStyle} // 你可以为子菜单定义不同的样式
+                          to={l2Url}
+                        >
+                          <TransText>{subItem.title}</TransText>
+                        </NavLink>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </div>
         );
       })}
     </nav>

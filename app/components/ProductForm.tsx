@@ -7,6 +7,8 @@ import type {
 import {AddToCartButton} from './AddToCartButton';
 import {useAside} from './Aside';
 import type {ProductFragment} from 'storefrontapi.generated';
+import { useTranslation } from '~/lib/translations/useTranslation'; // Importing the useTranslation hook
+
 
 export function ProductForm({
   productOptions,
@@ -17,6 +19,7 @@ export function ProductForm({
 }) {
   const navigate = useNavigate();
   const {open} = useAside();
+  const { t } = useTranslation(); // Using the useTranslation hook
   return (
     <div className="product-form">
       {productOptions.map((option) => {
@@ -118,7 +121,7 @@ export function ProductForm({
             : []
         }
       >
-        {selectedVariant?.availableForSale ? 'Add to cart' : 'Sold out'}
+        {selectedVariant?.availableForSale ? t('product.add_to_cart') : t('product.sold_out')}
       </AddToCartButton>
     </div>
   );

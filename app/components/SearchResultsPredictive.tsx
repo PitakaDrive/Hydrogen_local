@@ -7,7 +7,12 @@ import {
   type PredictiveSearchReturn,
 } from '~/lib/search';
 import {useAside} from './Aside';
+import { useTranslation } from '~/lib/translations/useTranslation';
 
+export function TransText({ children }: { children: string }) {
+  const { auto } = useTranslation();
+  return <>{auto(children)}</>;
+}
 type PredictiveSearchItems = PredictiveSearchReturn['result']['items'];
 
 type UsePredictiveSearchReturn = {
@@ -89,7 +94,7 @@ function SearchResultsPredictiveArticles({
 
   return (
     <div className="predictive-search-result" key="articles">
-      <h5>Articles</h5>
+      <h5><TransText>Articles</TransText></h5>
       <ul>
         {articles.map((article) => {
           const articleUrl = urlWithTrackingParams({
@@ -110,7 +115,7 @@ function SearchResultsPredictiveArticles({
                   />
                 )}
                 <div>
-                  <span>{article.title}</span>
+                  <span><TransText>{article.title}</TransText></span>
                 </div>
               </Link>
             </li>
@@ -130,7 +135,7 @@ function SearchResultsPredictiveCollections({
 
   return (
     <div className="predictive-search-result" key="collections">
-      <h5>Collections</h5>
+      <h5><TransText>Collections</TransText></h5>
       <ul>
         {collections.map((collection) => {
           const collectionUrl = urlWithTrackingParams({
@@ -151,7 +156,7 @@ function SearchResultsPredictiveCollections({
                   />
                 )}
                 <div>
-                  <span>{collection.title}</span>
+                  <span><TransText>{collection.title}</TransText></span>
                 </div>
               </Link>
             </li>
@@ -171,7 +176,7 @@ function SearchResultsPredictivePages({
 
   return (
     <div className="predictive-search-result" key="pages">
-      <h5>Pages</h5>
+      <h5><TransText>Pages</TransText></h5>
       <ul>
         {pages.map((page) => {
           const pageUrl = urlWithTrackingParams({
@@ -184,7 +189,7 @@ function SearchResultsPredictivePages({
             <li className="predictive-search-result-item" key={page.id}>
               <Link onClick={closeSearch} to={pageUrl}>
                 <div>
-                  <span>{page.title}</span>
+                  <span><TransText>{page.title}</TransText></span>
                 </div>
               </Link>
             </li>
@@ -204,7 +209,7 @@ function SearchResultsPredictiveProducts({
 
   return (
     <div className="predictive-search-result" key="products">
-      <h5>Products</h5>
+      <h5><TransText>Products</TransText></h5>
       <ul>
         {products.map((product) => {
           const productUrl = urlWithTrackingParams({
@@ -227,7 +232,7 @@ function SearchResultsPredictiveProducts({
                   />
                 )}
                 <div>
-                  <p>{product.title}</p>
+                  <p><TransText>{product.title}</TransText></p>
                   <small>{price && <Money data={price} />}</small>
                 </div>
               </Link>
@@ -269,7 +274,7 @@ function SearchResultsPredictiveEmpty({
 
   return (
     <p>
-      No results found for <q>{term.current}</q>
+      <TransText>No results found for</TransText> <q>{term.current}</q>
     </p>
   );
 }

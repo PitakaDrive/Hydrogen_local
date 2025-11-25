@@ -1,6 +1,7 @@
 import {useLoaderData} from 'react-router';
 import type {Route} from './+types/pages.$handle';
 import {redirectIfHandleIsLocalized} from '~/lib/redirect';
+import { AboutUs2025Layout } from '~/components/AboutUs2025Layout';
 
 export const meta: Route.MetaFunction = ({data}) => {
   return [{title: `Hydrogen | ${data?.page.title ?? ''}`}];
@@ -57,6 +58,13 @@ function loadDeferredData({context}: Route.LoaderArgs) {
 export default function Page() {
   const {page} = useLoaderData<typeof loader>();
 
+  const templateKey = page.template?.value;
+  // Logic to switch views based on the template suffix
+  if (templateKey === 'about-us-2025') {
+     // Return your custom component for About Us
+     return <AboutUs2025Layout page={page} />;
+  }
+
   return (
     <div className="page">
       <header>
@@ -82,6 +90,9 @@ const PAGE_QUERY = `#graphql
       seo {
         description
         title
+      }
+      template: metafield(namespace: "custom", key: "hydrogen_template") {
+        value
       }
     }
   }

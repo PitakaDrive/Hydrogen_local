@@ -6,7 +6,12 @@ import type {
   RecommendedProductFragment,
 } from 'storefrontapi.generated';
 import {useVariantUrl} from '~/lib/variants';
+import { useTranslation } from '~/lib/translations/useTranslation';
 
+export function TransText({ children }: { children: string }) {
+  const { auto } = useTranslation();
+  return <>{auto(children)}</>;
+}
 export function ProductItem({
   product,
   loading,
@@ -35,7 +40,7 @@ export function ProductItem({
           sizes="(min-width: 45em) 400px, 100vw"
         />
       )}
-      <h4>{product.title}</h4>
+      <h4><TransText>{product.title}</TransText></h4>
       <small>
         <Money data={product.priceRange.minVariantPrice} />
       </small>

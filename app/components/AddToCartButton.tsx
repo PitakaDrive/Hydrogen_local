@@ -1,6 +1,11 @@
 import {type FetcherWithComponents} from 'react-router';
 import {CartForm, type OptimisticCartLineInput} from '@shopify/hydrogen';
+import { useTranslation } from '~/lib/translations/useTranslation';
 
+export function TransText({ children }: { children: string }) {
+  const { auto } = useTranslation();
+  return <>{auto(children)}</>;
+}
 export function AddToCartButton({
   analytics,
   children,
@@ -28,7 +33,7 @@ export function AddToCartButton({
             onClick={onClick}
             disabled={disabled ?? fetcher.state !== 'idle'}
           >
-            {children}
+            <TransText>{children}</TransText>
           </button>
         </>
       )}

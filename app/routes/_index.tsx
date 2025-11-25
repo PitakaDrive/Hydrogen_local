@@ -7,6 +7,17 @@ import type {
   RecommendedProductsQuery,
 } from 'storefrontapi.generated';
 import {ProductItem} from '~/components/ProductItem';
+import {SloganSection} from '~/components/SloganSection';
+import {SwiperSection} from '~/components/SwiperSection';
+
+import { LifestyleBannerSection } from '~/components/LifestyleBannerSection';
+import { PinButtonVideoSection } from '~/components/PinButtonVideoSection';
+import { UltraGuardSection } from '~/components/UltraGuardSection';
+import { CraftsmanshipSection } from '~/components/CraftsmanshipSection';
+import { SustainabilitySection } from '~/components/SustainabilitySection';
+import { WeavingVideoSection } from '~/components/WeavingVideoSection';
+import { ExploreStyleSection } from '~/components/ExploreStyleSection';
+import { ProductGridSection } from '~/components/ProductGridSection';
 
 export const meta: Route.MetaFunction = () => {
   return [{title: 'Hydrogen | Home'}];
@@ -59,9 +70,18 @@ function loadDeferredData({context}: Route.LoaderArgs) {
 export default function Homepage() {
   const data = useLoaderData<typeof loader>();
   return (
+    
     <div className="home">
-      <FeaturedCollection collection={data.featuredCollection} />
-      <RecommendedProducts products={data.recommendedProducts} />
+      <SloganSection />
+      <SwiperSection />
+      <ProductGridSection />
+      <ExploreStyleSection />
+      <LifestyleBannerSection />
+      <PinButtonVideoSection />
+      <UltraGuardSection />
+      <CraftsmanshipSection />
+      <SustainabilitySection />
+      <WeavingVideoSection />
     </div>
   );
 }

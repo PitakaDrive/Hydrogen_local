@@ -4,7 +4,12 @@ import type {CartApiQueryFragment} from 'storefrontapi.generated';
 import {useAside} from '~/components/Aside';
 import {CartLineItem} from '~/components/CartLineItem';
 import {CartSummary} from './CartSummary';
+import { useTranslation } from '~/lib/translations/useTranslation';
 
+export function TransText({ children }: { children: string }) {
+  const { auto } = useTranslation();
+  return <>{auto(children)}</>;
+}
 export type CartLayout = 'page' | 'aside';
 
 export type CartMainProps = {
@@ -56,12 +61,12 @@ function CartEmpty({
     <div hidden={hidden}>
       <br />
       <p>
-        Looks like you haven&rsquo;t added anything yet, let&rsquo;s get you
-        started!
+        <TransText>Looks like you haven&rsquo;t added anything yet, let&rsquo;s get you
+        started!</TransText>
       </p>
       <br />
       <Link to="/collections" onClick={close} prefetch="viewport">
-        Continue shopping →
+        <TransText>Continue shopping</TransText> →
       </Link>
     </div>
   );
