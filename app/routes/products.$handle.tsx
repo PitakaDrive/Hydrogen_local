@@ -15,6 +15,8 @@ import {redirectIfHandleIsLocalized} from '~/lib/redirect';
 
 // 1. IMPORT YOUR CUSTOM COMPONENT (Uncomment when you have it)
 import { CustomizeProductLayout } from '~/components/CustomizeProductLayout';
+import { WithfilterProductLayout } from '~/components/WithfilterProductLayout';
+import { WithoutfilterProductLayout } from '~/components/WithoutfilterProductLayout';
 
 export const meta: Route.MetaFunction = ({data}) => {
   return [{title: `Hydrogen | ${data?.product.title ?? ''}`}];
@@ -71,14 +73,26 @@ export default function Product() {
       if (TemplateComponent) {
         return <TemplateComponent product={product} />;
       }
+      if (templateKey?.trim().toLowerCase() === 'customize') {
+        return (
+          <CustomizeProductLayout product={product} />
+        );
+      }
    */
-  // Note: I included 'cusomize' because that is what is in your screenshot typo
-  if (templateKey === 'customize') {
-    return (
-      <CustomizeProductLayout product={product} />
-    );
-  }
-  // --- LOGIC END ---
+  
+  const TEMPLATES = {
+      'customize': CustomizeProductLayout,
+      'with-filter': WithfilterProductLayout,
+      'without-filter': WithoutfilterProductLayout,
+      //'flash-sale': FlashSaleLayout,
+    };
+
+    const TemplateComponent = TEMPLATES[templateKey?.trim().toLowerCase()];
+
+    if (TemplateComponent) {
+      return <TemplateComponent product={product} />;
+    }
+  // --- LOGIC END ---  
 
   // 3. Default Standard Layout
   const selectedVariant = useOptimisticVariant(

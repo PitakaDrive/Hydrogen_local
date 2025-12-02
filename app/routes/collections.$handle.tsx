@@ -7,6 +7,7 @@ import {ProductItem} from '~/components/ProductItem';
 import type {ProductItemFragment} from 'storefrontapi.generated';
 
 import { CollectionWithFilters, COLLECTION_WITH_FILTERS_FRAGMENT } from '~/components/CollectionWithFilters';
+import { CollectionWithoutFilters, COLLECTION_WITHOUT_FILTERS_FRAGMENT } from '~/components/CollectionWithoutFilters';
 
 export const meta: Route.MetaFunction = ({data}) => {
   return [{title: `Hydrogen | ${data?.collection.title ?? ''} Collection`}];
@@ -101,6 +102,10 @@ export default function Collection() {
     console.log('✅ RENDERING CUSTOM FILTER LAYOUT');
     return <CollectionWithFilters collection={collection as any} />; 
   }
+  if (templateKey === 'without-filters') {
+    console.log('✅ RENDERING CUSTOM OUT FILTER LAYOUT');
+    return <CollectionWithoutFilters collection={collection as any} />; 
+  }
   
   console.log('❌ RENDERING DEFAULT LAYOUT');
 
@@ -163,6 +168,7 @@ const PRODUCT_ITEM_FRAGMENT = `#graphql
 const COLLECTION_QUERY = `#graphql
   ${PRODUCT_ITEM_FRAGMENT}
   ${COLLECTION_WITH_FILTERS_FRAGMENT}
+  ${COLLECTION_WITHOUT_FILTERS_FRAGMENT}
   
   query Collection(
     $handle: String!
@@ -175,6 +181,7 @@ const COLLECTION_QUERY = `#graphql
   ) @inContext(country: $country, language: $language) {
     collection(handle: $handle) {
       ...CollectionWithFilters
+      ...CollectionWithoutFilters
       
       # 1. We keep this specific fetch because we know the key
       template: metafield(namespace: "custom", key: "hydrogen_template") {

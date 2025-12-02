@@ -90,9 +90,13 @@ export function HeaderMenu({
         )}
         {(menu || FALLBACK_HEADER_MENU).items.map((item) => {
           if (!item.url) return null;
-          const url = item.url.includes('myshopify.com')
-            ? new URL(item.url).pathname
-            : item.url;
+          // Handle absolute URLs from Shopify properly for all domains.
+          const url =
+            item.url.includes('myshopify.com') ||
+            item.url.includes(publicStoreDomain) ||
+            item.url.includes(primaryDomainUrl)
+              ? new URL(item.url).pathname
+              : item.url;
           return (
             <NavLink
               className="header-menu-item"
@@ -155,6 +159,8 @@ export function HeaderMenu({
             <MegaMenuDropdown
               menu={megaMenuData}
               l1ItemTitle={l1Item.title}
+              primaryDomainUrl={primaryDomainUrl}
+              publicStoreDomain={publicStoreDomain}
             />
           </div>
         );
@@ -172,13 +178,35 @@ function getImageUrl(item: { title: string; url: string }, type: string) {
   )}`;
 }
 
+// Helper to normalize Shopify URLs
+const normalizeUrl = (
+  url: string,
+  primaryDomainUrl: string,
+  publicStoreDomain: string,
+) => {
+  if (url.startsWith('http')) { // More robust check for absolute URLs
+  if (
+    url.includes('myshopify.com') ||
+    url.includes(publicStoreDomain) ||
+    url.includes(primaryDomainUrl)
+  ) {
+    return new URL(url).pathname;
+  }
+  return url;
+  }
+};
+
 // --- MegaMenuDropdown (已更新 TransText) ---
 function MegaMenuDropdown({
   menu,
   l1ItemTitle,
+  primaryDomainUrl,
+  publicStoreDomain,
 }: {
   menu: MenuQuery['menu'];
   l1ItemTitle: string;
+  primaryDomainUrl: string;
+  publicStoreDomain: string;
 }) {
   if (!menu?.items) return null;
   const l2Items = menu.items; // L2 菜单项
@@ -269,8 +297,11 @@ function MegaMenuDropdown({
                           >
                             <div className="aspect-w-1 aspect-h-1">
                               <Link
-                                to={l4Item.url}
-                                target="_blank"
+                                to={normalizeUrl(
+                                  l4Item.url,
+                                  primaryDomainUrl,
+                                  publicStoreDomain,
+                                )}
                                 className="block w-full h-full bg-gray-100"
                               >
                                 <img
@@ -281,8 +312,11 @@ function MegaMenuDropdown({
                               </Link>
                             </div>
                             <Link
-                              to={l4Item.url}
-                              target="_blank"
+                              to={normalizeUrl(
+                                l4Item.url,
+                                primaryDomainUrl,
+                                publicStoreDomain,
+                              )}
                               className="block flex-shrink-0"
                             >
                               {/* ✅ L4 Title Translated */}
@@ -306,8 +340,11 @@ function MegaMenuDropdown({
                           {l3Item.items?.map((l4Item) => (
                             <li key={l4Item.id}>
                               <Link
-                                to={l4Item.url}
-                                target="_blank"
+                                to={normalizeUrl(
+                                  l4Item.url,
+                                  primaryDomainUrl,
+                                  publicStoreDomain,
+                                )}
                                 className="mega-menu__link"
                               >
                                 {/* ✅ L4 Title Translated */}
@@ -356,8 +393,11 @@ function MegaMenuDropdown({
                           }
                         >
                           <Link
-                            to={l3Item.url}
-                            target="_blank"
+                            to={normalizeUrl(
+                              l3Item.url,
+                              primaryDomainUrl,
+                              publicStoreDomain,
+                            )}
                             className="block w-full h-full bg-gray-100"
                           >
                             <img
@@ -373,8 +413,11 @@ function MegaMenuDropdown({
                           </Link>
                         </div>
                         <Link
-                          to={l3Item.url}
-                          target="_blank"
+                          to={normalizeUrl(
+                            l3Item.url,
+                            primaryDomainUrl,
+                            publicStoreDomain,
+                          )}
                           className="block flex-shrink-0"
                         >
                           {/* ✅ L3 Title Translated */}

@@ -3,6 +3,7 @@ import { Image, Money } from '@shopify/hydrogen';
 import type { Collection as CollectionType } from '@shopify/hydrogen/storefront-api-types';
 
 // UPDATED FRAGMENT: Removed 'products' to avoid conflict with main query
+//不要忘记修改collection中的object类型
 export const COLLECTION_WITH_FILTERS_FRAGMENT = `#graphql
   fragment CollectionWithFilters on Collection {
     id
@@ -19,7 +20,7 @@ export function CollectionWithFilters({ collection }: { collection: any }) {
   return (
     <div className="collection-filters-layout">
       <div className="container mx-auto px-4 py-8">
-        <h1 className="text-3xl font-bold mb-4">{collection.title}1234567</h1>
+        <h1 className="text-3xl font-bold mb-4">{collection.title}456</h1>
         
         <div className="flex gap-8">
           <aside className="w-1/4 hidden lg:block border-r border-gray-200 pr-4">
